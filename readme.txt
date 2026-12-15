@@ -5,7 +5,7 @@ Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Release-please: x-release-please-start-version
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 Release-please: x-release-please-end
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,7 +117,7 @@ No. It is an independent plugin and is not affiliated with or endorsed by Yoast.
 
 = Does it change my live posts without asking? =
 
-Not by default. In Draft mode the live post is never touched. Body changes are saved as a WordPress revision, and other changes wait on the Dashboard with Apply and Discard buttons. In Auto mode changes are written to the live post, and a revision of the previous state is saved first when WordPress revisions are enabled. The published date and last modified date are left unchanged.
+Not by default. In Draft mode the live post is never touched. Body changes are saved as a WordPress revision, and other changes wait on the Dashboard with Apply and Discard buttons. If the post is edited after the changes were generated, Apply refuses them so your edits are not overwritten; discard them and optimize the post again. In Auto mode changes are written to the live post, and a revision of the previous state is saved first when WordPress revisions are enabled. The published date and last modified date are left unchanged.
 
 = Can it use the AI provider set up in WordPress? =
 
@@ -167,6 +167,16 @@ Changes already written to your posts, Yoast fields (including any estimated sco
 
 == Changelog ==
 
+= 1.8.2 =
+
+* Fix: Apply refuses a pending change when the post was edited after the change was drafted, so it can no longer overwrite later edits. A change with nothing left to write is recorded as no change and leaves the post alone.
+* Fix: a slow batch keeps its background-run lock until it finishes, so a second run cannot start on the same posts.
+* Fix: a failing save hook from another plugin no longer stops a run; the post is recorded as an error.
+* Fix: posts that keep failing are retried with a growing delay and stop after 5 tries at the same content.
+* Fix: a Cancel or Pause during the last post of a batch is no longer lost.
+* Change: per-post actions also check that the user can edit that post.
+* Change: the tracking table gains an attempts column, added on the first request after the update.
+
 = 1.8.1 =
 
 * Change: the Visit plugin site link points to the renamed GitHub repository, christopherqueenconsulting/cqc-ai-seo-optimizer.
@@ -194,6 +204,10 @@ Changes already written to your posts, Yoast fields (including any estimated sco
 * Fix: store the post-write hash so live-written posts are not reprocessed.
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+
+Adds an attempts column to the tracking table on the first request after updating. If your database user cannot alter tables, see docs/UPGRADING.md at https://github.com/christopherqueenconsulting/cqc-ai-seo-optimizer . Apply now refuses pending changes for posts edited since; optimize them again.
 
 = 1.8.1 =
 
